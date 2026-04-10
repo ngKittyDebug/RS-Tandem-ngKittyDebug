@@ -36,6 +36,7 @@ export class UserService {
         updatedAt: true,
         role: true,
         id: true,
+        refreshToken: true,
       },
     });
   }
