@@ -8,6 +8,7 @@ import {
   HttpStatus,
   HttpCode,
   Query,
+  Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiAuth, ApiSwagger } from 'src/decorators/swagger.decorator';
@@ -28,6 +29,7 @@ import {
   getAllUserGamesStatsConfig,
 } from 'src/swagger-api-configs/user';
 import { GameType } from 'src/generated/prisma/enums';
+import { PokemonDto } from './dto/pokemon-dto';
 
 @ApiTags('User')
 @ApiAuth()
@@ -97,5 +99,26 @@ export class UserController {
   @Get('stats/all')
   getAllUserGamesStats(@User('id') userId: string) {
     return this.userService.getAllUserGamesStats(userId);
+  }
+
+  @Get('pokemon')
+  getAllFavoritePokemon(@User('id') userId: string) {
+    return this.userService.getAllFavoritePokemon(userId);
+  }
+
+  @Post('pokemon')
+  updatePokemonByNameFavorite(
+    @User('id') userId: string,
+    @Body() pokemonDto: PokemonDto,
+  ) {
+    return this.userService.updatePokemonByNameFavorite(userId, pokemonDto);
+  }
+
+  @Post('pokemon/delete')
+  deletePokemonByNameFromFavorite(
+    @User('id') userId: string,
+    @Body() pokemonDto: PokemonDto,
+  ) {
+    return this.userService.deletePokemonByNameFromFavorite(userId, pokemonDto);
   }
 }

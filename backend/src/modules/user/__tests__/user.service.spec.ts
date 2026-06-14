@@ -86,6 +86,7 @@ describe('UserService', () => {
           updatedAt: true,
           role: true,
           id: true,
+          refreshToken: true,
         },
       });
       expect(result).toEqual(mockUserProfile);

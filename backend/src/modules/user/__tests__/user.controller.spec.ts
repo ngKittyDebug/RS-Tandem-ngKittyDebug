@@ -22,6 +22,7 @@ describe('UserController', () => {
     providerId: null,
     provider: 'local' as const,
     refreshToken: 'this...is...TOKEN',
+    pokemonNameFavorite: [],
   };
 
   const mockUpdateUserDto: UserDto = {

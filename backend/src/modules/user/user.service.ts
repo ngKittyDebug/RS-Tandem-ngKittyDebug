@@ -13,6 +13,7 @@ import { UpdateUserPassword } from './dto/update-user-pass.dto';
 import { ConfirmPasswordDto } from './dto/delete-user-account.dto';
 import { Provider, Prisma, GameType } from 'src/generated/prisma/client';
 import { AvatarUpdateDto } from './dto/update-avatar.dto';
+import { PokemonDto } from './dto/pokemon-dto';
 
 @Injectable()
 export class UserService {
@@ -240,6 +241,84 @@ export class UserService {
       omit: {
         id: true,
         userId: true,
+      },
+    });
+  }
+
+  async getAllFavoritePokemon(userId: string) {
+    return await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        pokemonNameFavorite: true,
+      },
+    });
+  }
+
+  async updatePokemonByNameFavorite(userId: string, pokemonDto: PokemonDto) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) throw new NotFoundException('Пользователь не найден');
+
+    const isExist = user.pokemonNameFavorite.find(
+      (pokemon) => pokemon === pokemonDto.pokemonName,
+    );
+
+    if (!isExist) {
+      user.pokemonNameFavorite.push(pokemonDto.pokemonName);
+
+      return await this.prisma.user.update({
+        where: {
+          id: user.id,
+        },
+        data: {
+          pokemonNameFavorite: user.pokemonNameFavorite,
+        },
+        select: {
+          pokemonNameFavorite: true,
+        },
+      });
+    } else {
+      throw new ForbiddenException('Такой покемон уже есть');
+    }
+  }
+
+  async deletePokemonByNameFromFavorite(
+    userId: string,
+    pokemonDto: PokemonDto,
+  ) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        id: userId,
+      },
+    });
+
+    if (!user) throw new NotFoundException('Пользователь не найден');
+
+    const isExist = user.pokemonNameFavorite.find(
+      (pokemon) => pokemon === pokemonDto.pokemonName,
+    );
+
+    if (!isExist) throw new ForbiddenException('Такого покемона нет');
+
+    const filtered = user.pokemonNameFavorite.filter(
+      (pokemon) => pokemon !== pokemonDto.pokemonName,
+    );
+
+    return await this.prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        pokemonNameFavorite: filtered,
+      },
+      select: {
+        pokemonNameFavorite: true,
       },
     });
   }
