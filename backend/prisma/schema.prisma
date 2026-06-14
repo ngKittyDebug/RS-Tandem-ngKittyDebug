@@ -39,6 +39,7 @@ model User {
   providerId String?  @unique
   refreshToken String?
   stats     GameStatistic[]
+  pokemonNameFavorite String[]
 
   @@map("users")
 }
